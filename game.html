@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<title>Atmiņas Spēle — Līmeņi</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f0f0f0;
+  text-align: center;
+}
+
+#level {
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+.game-board {
+  display: grid;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.card {
+  width: 80px;
+  height: 80px;
+  background: #3498db;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+}
+
+.card.flipped {
+  background: #fff;
+  color: #3498db;
+}
+
+.card.matched {
+  background: #2ecc71;
+  color: #fff;
+  cursor: default;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Atmiņas Spēle</h1>
+<div id="level"></div>
+<div class="game-board" id="board"></div>
+
+<script>
+// 8 dažādas sīpolu ikonas
+const onions = ['🧅','🧅🟢','🧅🟠','🧅🟣','🧅🟡','🧅🔵','🧅🟤','🧅⚪'];
+
+const levels = [
+  { pairs: 4, cols: 4 },
+  { pairs: 6, cols: 4 },
+  { pairs: 8, cols: 4 }
+];
+
+let levelIndex = 0;
+let first = null;
+let second = null;
+let lock = false;
+let matched = 0;
+
+const board = document.getElementById("board");
+const levelText = document.getElementById("level");
+
+startLevel();
+
+function startLevel() {
+  board.innerHTML = "";
+  first = second = null;
+  lock = false;
+  matched = 0;
+
+  const { pairs, cols } = levels[levelIndex];
+  levelText.textContent = `Līmenis ${levelIndex + 1}`;
+
+  board.style.gridTemplateColumns = `repeat(${cols}, 80px)`;
+
+  const selected = onions.slice(0, pairs);
+  const cards = [...selected, ...selected].sort(() => Math.random() - 0.5);
+
+  cards.forEach(icon => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.textContent = icon;
+    card.addEventListener("click", flip);
+    board.appendChild(card);
+  });
+}
+
+function flip() {
+  if (lock || this === first || this.classList.contains("matched")) return;
+
+  this.classList.add("flipped");
+
+  if (!first) {
+    first = this;
+    return;
+  }
+
+  second = this;
+  lock = true;
+
+  if (first.textContent === second.textContent) {
+    first.classList.add("matched");
+    second.classList.add("matched");
+    matched += 2;
+    reset();
+
+    if (matched === board.children.length) {
+      setTimeout(nextLevel, 700);
+    }
+  } else {
+    setTimeout(() => {
+      first.classList.remove("flipped");
+      second.classList.remove("flipped");
+      reset();
+    }, 800);
+  }
+}
+
+function reset() {
+  first = null;
+  second = null;
+  lock = false;
+}
+
+function nextLevel() {
+  if (levelIndex < levels.length - 1) {
+    alert("Līmenis pabeigts!");
+    levelIndex++;
+    startLevel();
+  } else {
+    alert("🎉 Tu pabeidzi visus līmeņus!");
+  }
+}
+</script>
+
+</body>
+</html>
